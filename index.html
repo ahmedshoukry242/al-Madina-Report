@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة بيانات المشروع</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+            border-right: 4px solid #667eea;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .module-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .module-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .module-card h4 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .module-card ul {
+            list-style: none;
+            font-size: 0.8em;
+            color: #666;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .module-card li {
+            padding: 2px 0;
+        }
+
+        .category-section {
+            margin-bottom: 30px;
+        }
+
+        .category-title {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.15em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+            border: 1px solid #c3e6cb;
+            font-weight: bold;
+        }
+
+        .note {
+            background: #fff3cd;
+            color: #856404;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🏙️ نظام إدارة بيانات مشروع المدينة - النظام الشامل</h1>
+        <p class="subtitle">نظام متكامل لإدارة 15 موديول عبر 5 بلديات</p>
+
+        <div class="info-box">
+            <h3>📊 إحصائيات المشروع</h3>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">بلديات</div>
+                </div>
+                <!-- <div class="stat-item">
+                    <div class="stat-number">15</div>
+                    <div class="stat-label">موديول</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">75+</div>
+                    <div class="stat-label">شيت</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">3750+</div>
+                    <div class="stat-label">صف بيانات</div>
+                </div> -->
+            </div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-title">🔬 المكافحة والاستكشاف</div>
+            <div class="modules">
+                <div class="module-card">
+                    <h4>1️⃣ الاستكشاف الحشري</h4>
+                    <ul>
+                        <li>• الحي، نوع الملاحظة، نوع العينة</li>
+                        <li>• نوع الموقع، الشارع</li>
+                        <li>• PH، سرعة الرياح، الحرارة</li>
+                        <li>• الرطوبة، الملوحة</li>
+                        <li>• عدد اليرقات ومتوسطها</li>
+                    </ul>
+                </div>
+
+                <div class="module-card">
+                    <h4>2️⃣ زيارة الاستكشاف (المكافحة)</h4>
+                    <ul>
+                        <li>• البيانات الجوية الكاملة</li>
+                        <li>• حل المشكلة (نعم/لا)</li>
+                        <li>• حالة الموقع (إيجابي/سلبي)</li>
+                        <li>• صورة الموقع</li>
+                    </ul>
+                </div>
+
+                <div class="module-card">
+                    <h4>🔟 مكافحة HPS</h4>
+                    <ul>
+                        <li>• البلدية والحي والتاريخ</li>
+                        <li>• الإحداثيات (GPS)</li>
+                        <li>• نوع الموقع والعينة</li>
+                        <li>• الملاحظات</li>
+                    </ul>
+                </div>
+
+                <div class="module-card">
+                    <h4>3️⃣ الكثافة</h4>
+                    <ul>
+                        <li>• الحي، نوع واسم الحشرة</li>
+                        <li>• البيانات الجوية</li>
+                        <li>• العدد والملاحظات</li>
+                        <li>• الصورة</li>
+                    </ul>
+                </div>
+
+                <div class="module-card">
+                    <h4>4️⃣ زيارة الكثافة</h4>
+                    <ul>
+                        <li>• الحي والتاريخ</li>
+                        <li>• اسم الحشرة والرقم</li>
+                        <li>• التفاصيل الكاملة</li>
+                    </ul>
+                </div>
+
+                <div class="module-card">
+                    <h4>5️⃣ المختبر</h4>
+                    <ul>
+                        <li>• نوع العينة والحالة</li>
+                        <li>• عدد الذكور والإناث</li>
+                        <li>• تفاصيل الكثافة</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-title">📋 خطة العمل والتحضيرات</div>
+            <div class="modules">
+                <div class="module-card">
+                    <h4>6️⃣ التحضيرات</h4>
+                    <ul>
+                        <li>• العمال المطلوبين</li>
+                        <li>• السيارات المخصصة</li>
+                        <li>• الأجهزة المستخدمة</li>
+                    </ul>
+                </div>
+
+                <div class="module-card">
+                    <h4>7️⃣ خطة العمل</h4>
+                    <ul>
+                        <li>• البلدية، اليوم، التاريخ</li>
+                        <li>• النطاق، الحي، الموقع</li>
+                        <li>• فترات العمل، نقطة التجمع (GPS)</li>
+                        <li>• الإمكانيات البشرية والأجهزة</li>
+                        <li>• نوع السيارة، خطة طارئة</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-title">🧪 المبيدات </div>
+            <div class="modules">
+                <div class="module-card">
+                    <h4>8️⃣ خطة المبيدات</h4>
+                    <ul>
+                        <li>• الاسم والمبيد</li>
+                        <li>• تاريخ البدء والانتهاء</li>
+                        <li>• الكمية المطلوبة</li>
+                    </ul>
+                </div>
+
+                <div class="module-card">
+                    <h4>9️⃣ أعمال الخلط</h4>
+                    <ul>
+                        <li>• الحي، نوع المبيد والجهاز</li>
+                        <li>• نوع المذيب والمواد الكيميائية</li>
+                        <li>• عدد الأجهزة والكميات</li>
+                        <li>• نسبة الخلط، مضخات الظهر</li>
+                        <li>• أجهزة ULV، حل المشكلة</li>
+                    </ul>
+                </div>
+
+
+
+                <div class="module-card">
+                    <h4>1️⃣1️⃣ الحاويات</h4>
+                    <ul>
+                        <li>• البلدية والحي والتاريخ</li>
+                        <li>• الإحداثيات (GPS)</li>
+                        <li>• المشكلة ونوع العينة</li>
+                        <li>• الملاحظات</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-title">📞 البلاغات والملاحظات</div>
+            <div class="modules">
+                <div class="module-card">
+                    <h4>1️⃣2️⃣ الملاحظات</h4>
+                    <ul>
+                        <li>• نوع السيارة والمعالجة</li>
+                        <li>• الملاحظات والوصف</li>
+                        <li>• الصورة</li>
+                    </ul>
+                </div>
+
+                <div class="module-card">
+                    <h4>1️⃣3️⃣ بلاغات 940</h4>
+                    <ul>
+                        <li>• المنطقة والحي والتقييم</li>
+                        <li>• تاريخ الزيارة والتفاصيل</li>
+                        <li>• الإحداثيات ووصف الموقع</li>
+                        <li>• بيانات العميل (الاسم، الرقم)</li>
+                        <li>• رقم البلاغ وتاريخه والحالة</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-title">🔧 الصيانة والاعطال</div>
+            <div class="modules">
+                <div class="module-card">
+                    <h4>1️⃣4️⃣ أعطال المركبات</h4>
+                    <ul>
+                        <li>• رقم السيارة ونوع المركبة</li>
+                        <li>• الملاحظات التفصيلية</li>
+                        <li>• تاريخ الإصلاح والمسؤول</li>
+                        <li>• تاريخ الإنشاء والمُنشئ</li>
+                        <li>• الصور</li>
+                    </ul>
+                </div>
+
+                <div class="module-card">
+                    <h4>1️⃣5️⃣ صيانة الأجهزة</h4>
+                    <ul>
+                        <li>• الجهاز والملاحظات</li>
+                        <li>• الحالة</li>
+                        <li>• تاريخ الإنشاء والمُنشئ</li>
+                        <li>• تاريخ الإصلاح والمسؤول</li>
+                        <li>• الصور</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="button-container">
+            <button onclick="downloadExcel()">📥 تحميل النظام الكامل (75+ شيت)</button>
+        </div>
+
+        <div id="successMessage" class="success-message">
+            ✅ تم إنشاء الملف بنجاح! جاري التحميل... (قد يستغرق بضع ثوان)
+        </div>
+
+        <div class="note">
+            <strong>💡 ملاحظات مهمة:</strong><br>
+            • الملف يحتوي على 75+ شيت منظم (15 موديول × 5 بلديات + شيتات مشتركة)<br>
+            • كل شيت جاهز لإدخال 50 صف من البيانات<br>
+            • الموديولات 6-15 تحتوي على شيتات مشتركة لجميع البلديات<br>
+            • جميع الحقول منظمة ومرتبة منطقياً حسب طبيعة العمل
+        </div> -->
+    </div>
+
+    <script>
+        function downloadExcel() {
+            const wb = XLSX.utils.book_new();
+            const municipalities = ['البلدية 1', 'البلدية 2', 'البلدية 3', 'البلدية 4', 'البلدية 5'];
+
+            // Module headers definitions
+            const modules = {
+                exploration: ['التاريخ', 'البلدية', 'الحي', 'نوع الملاحظة', 'نوع العينة', 'نوع الموقع', 'الشارع', 'PH', 'سرعة الرياح (كم/س)', 'درجة الحرارة (°م)', 'الرطوبة (%)', 'درجة الملوحة', 'عدد اليرقات', 'متوسط عدد اليرقات', 'الملاحظات'],
+                visit: ['التاريخ', 'البلدية', 'الحي', 'الشارع', 'سرعة الرياح (كم/س)', 'درجة الحرارة (°م)', 'الرطوبة (%)', 'PH', 'درجة الملوحة', 'الملاحظات', 'تم حل المشكلة؟ (نعم/لا)', 'حالة الموقع (إيجابي/سلبي)', 'رابط صورة الموقع'],
+                density: ['التاريخ', 'البلدية', 'الحي', 'نوع الحشرة', 'سرعة الرياح (كم/س)', 'درجة الحرارة (°م)', 'الرطوبة (%)', 'اسم الحشرة', 'العدد', 'الملاحظات', 'رابط الصورة'],
+                densityVisit: ['البلدية', 'الحي', 'التاريخ', 'اسم الحشرة', 'الرقم', 'التفاصيل'],
+                lab: ['التاريخ', 'البلدية', 'نوع العينة', 'الحالة', 'عدد الذكور', 'عدد الإناث', 'الإجمالي', 'تفاصيل الكثافة الحشرية'],
+                preparations: ['التاريخ', 'البلدية', 'العمال المطلوبين', 'السيارات المخصصة', 'الأجهزة المستخدمة', 'الملاحظات'],
+                workPlan: ['اسم البلدية', 'اليوم', 'التاريخ', 'النطاق', 'الحي', 'الموقع', 'فترات العمل', 'نقطة التجمع - خط الطول', 'نقطة التجمع - خط العرض', 'الإمكانيات البشرية', 'الأجهزة', 'نوع السيارة', 'خطة طارئة؟ (نعم/لا)'],
+                pesticidePlan: ['الاسم', 'تاريخ البدء', 'تاريخ الانتهاء', 'الكمية', 'المبيد', 'الملاحظات'],
+                mixing: ['التاريخ', 'البلدية', 'الحي', 'نوع المبيد', 'نوع الجهاز', 'نوع المذيب', 'مجموعة المواد الكيميائية', 'عدد الأجهزة', 'كمية المبيد المستخدم', 'كمية المذيب', 'نسبة الخلط', 'كمية المواد الكيميائية السائلة', 'مضخات الظهر', 'عدد أجهزة ULV', 'هل تم حل المشكلة؟ (نعم/لا)', 'الملاحظات'],
+                hps: ['التاريخ', 'البلدية', 'الحي', 'خط الطول', 'خط العرض', 'نوع الموقع', 'نوع العينة', 'الملاحظات'],
+                containers: ['التاريخ', 'البلدية', 'الحي', 'خط الطول', 'خط العرض', 'المشكلة', 'نوع العينة', 'الملاحظات'],
+                notes: ['التاريخ', 'البلدية', 'نوع السيارة', 'المعالجة', 'الملاحظات', 'الوصف', 'رابط الصورة'],
+                complaints: ['رقم البلاغ', 'تاريخ البلاغ', 'اسم المنطقة', 'الحي', 'التقييم', 'تم التسديد (نعم/لا)', 'تاريخ الزيارة', 'التفاصيل', 'خط الطول', 'خط العرض', 'وصف الموقع', 'رقم الاتصال', 'اسم العميل', 'الحالة'],
+                vehicleFailures: ['التاريخ', 'رقم السيارة', 'نوع المركبة', 'الملاحظات', 'تم إصلاحها بواسطة', 'تاريخ الإصلاح', 'تاريخ الإنشاء', 'تم الإنشاء بواسطة', 'روابط الصور'],
+                deviceMaintenance: ['التاريخ', 'الجهاز', 'الملاحظات', 'الحالة', 'تاريخ الإنشاء', 'تم الإنشاء بواسطة', 'تم إصلاحه بواسطة', 'تاريخ الإصلاح', 'روابط الصور']
+            };
+
+            // Create sheets for modules 1-5 (per municipality)
+            municipalities.forEach(mun => {
+                createSheet(wb, modules.exploration, `1-استكشاف-${mun}`);
+                createSheet(wb, modules.visit, `2-زيارة-${mun}`);
+                createSheet(wb, modules.density, `3-كثافة-${mun}`);
+                createSheet(wb, modules.densityVisit, `4-زيارة كثافة-${mun}`);
+                createSheet(wb, modules.lab, `5-مختبر-${mun}`);
+            });
+
+            // Create shared sheets for modules 6-15
+            createSheet(wb, modules.preparations, '6-التحضيرات');
+            createSheet(wb, modules.workPlan, '7-خطة العمل');
+            createSheet(wb, modules.pesticidePlan, '8-خطة المبيدات');
+            createSheet(wb, modules.mixing, '9-أعمال الخلط');
+            createSheet(wb, modules.hps, '10-مكافحة HPS');
+            createSheet(wb, modules.containers, '11-الحاويات');
+            createSheet(wb, modules.notes, '12-الملاحظات');
+            createSheet(wb, modules.complaints, '13-بلاغات 940');
+            createSheet(wb, modules.vehicleFailures, '14-أعطال المركبات');
+            createSheet(wb, modules.deviceMaintenance, '15-صيانة الأجهزة');
+
+            // Summary sheet
+            const summaryData = [
+                ['🏙️ مشروع المدينة - النظام الشامل لإدارة البيانات'],
+                [''],
+                ['📊 معلومات المشروع'],
+                ['عدد البلديات:', '5'],
+                ['عدد الموديولات:', '15'],
+                ['إجمالي الشيتات:', '75+'],
+                [''],
+                ['🔬 الموديولات - الرصد والاستكشاف'],
+                ['1. الاستكشاف الحشري - رصد وتحليل العينات الحشرية'],
+                ['2. زيارة الاستكشاف - متابعة الزيارات الميدانية'],
+                ['3. الكثافة - قياس الكثافة الحشرية'],
+                ['4. زيارة الكثافة - تتبع زيارات الكثافة'],
+                ['5. المختبر - التحليل المخبري للعينات'],
+                [''],
+                ['📋 الموديولات - التخطيط والإعداد'],
+                ['6. التحضيرات - إعداد الموارد (عمال، سيارات، أجهزة)'],
+                ['7. خطة العمل - تخطيط العمليات الميدانية'],
+                [''],
+                ['🧪 الموديولات - المبيدات والمكافحة'],
+                ['8. خطة المبيدات - جدولة استخدام المبيدات'],
+                ['9. أعمال الخلط - تحضير المخاليط الكيميائية'],
+                ['10. مكافحة HPS - عمليات المكافحة الخاصة'],
+                ['11. الحاويات - إدارة الحاويات'],
+                [''],
+                ['📞 الموديولات - البلاغات والمتابعة'],
+                ['12. الملاحظات - تسجيل الملاحظات العامة'],
+                ['13. بلاغات 940 - إدارة بلاغات المواطنين'],
+                [''],
+                ['🔧 الموديولات - الصيانة والإصلاح'],
+                ['14. أعطال المركبات - متابعة صيانة السيارات'],
+                ['15. صيانة الأجهزة - متابعة صيانة المعدات'],
+                [''],
+                ['🏛️ البلديات:'],
+                ...municipalities.map(m => ['  • ' + m]),
+                [''],
+                ['📝 ملاحظات مهمة:'],
+                ['• الموديولات 1-5: شيت منفصل لكل بلدية (25 شيت)'],
+                ['• الموديولات 6-15: شيتات مشتركة لجميع البلديات (10 شيتات)'],
+                ['• كل شيت يحتوي على 50 صف جاهز لإدخال البيانات'],
+                ['• يمكن التوسع وإضافة المزيد من الصفوف حسب الحاجة'],
+                ['• جميع الحقول مرتبة منطقياً حسب سير العمل']
+            ];
+
+            const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+            summaryWs['!cols'] = [{ wch: 60 }, { wch: 20 }];
+            XLSX.utils.book_append_sheet(wb, summaryWs, '📋 ملخص النظام');
+
+            const msg = document.getElementById('successMessage');
+            msg.style.display = 'block';
+
+            setTimeout(() => {
+                XLSX.writeFile(wb, 'نظام_مشروع_المدينة_الشامل_15_موديول.xlsx');
+                setTimeout(() => {
+                    msg.style.display = 'none';
+                }, 4000);
+            }, 500);
+        }
+
+        function createSheet(wb, headers, name) {
+            const data = [headers];
+            for (let i = 0; i < 50; i++) {
+                data.push(Array(headers.length).fill(''));
+            }
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            ws['!cols'] = headers.map(() => ({ wch: 18 }));
+            XLSX.utils.book_append_sheet(wb, ws, name);
+        }
+    </script>
+</body>
+
+</html>
